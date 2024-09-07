@@ -1,0 +1,6 @@
+# collabora
+#first remove log noise
+if $programname == "coolwsd" and  $msg contains 'WRN  Util::stringVectorToMap => record is misformed: #' then stop
+:programname, isequal, "coolwsd"            /var/log/coolwsd.log
+& stop
+
