@@ -1,7 +1,7 @@
 Summary: Koozali SME Server Collabora Online configuration
 Name: smeserver-collabora
 Version: 0.1.6
-Release: 8%{?dist}
+Release: 9%{?dist}
 License: GPL
 Source: %{name}-%{version}.tar.xz
 
@@ -10,7 +10,7 @@ Requires: CODE-brand >= 21.11
 Requires: coolwsd
 Requires: collaboraoffice-dict-en
 
-BuildRequires: e-smith-devtools
+BuildRequires: smeserver-devtools
 
 %description
 Koozali SME Server Collabora Online configuration
@@ -35,6 +35,9 @@ rm -f %{name}-%{version}-%{release}-filelist
 %doc COPYING
 
 %changelog
+* Sun Sep 08 2024 fix-e-smith-pkg.sh by Trevor Batley <trevor@batley.id.au> 0.1.6-9.sme
+- Fix e-smith references in smeserver-collabora [SME: 12732]
+
 * Sat Sep 07 2024 cvs2git.sh aka Brian Read <brianr@koozali.org> 0.1.6-8.sme
 - Roll up patches and move to git repo [SME: 12338]
 
