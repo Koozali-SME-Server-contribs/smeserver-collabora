@@ -17,9 +17,9 @@ event_templates($event, qw(
 ));
 
 event_services($event, qw(
-               httpd reload
+         httpd-e-smith reload
                coolwsd restart
-	       php73-php-fpm reload-or-restart
+         php81-php-fpm reload-or-restart
                rsyslog restart
 ));
 
