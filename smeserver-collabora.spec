@@ -1,7 +1,7 @@
 Summary: Koozali SME Server Collabora Online configuration
 Name: smeserver-collabora
 Version: 0.1.6
-Release: 10%{?dist}
+Release: 11%{?dist}
 License: GPL
 Source: %{name}-%{version}.tar.xz
 
@@ -36,6 +36,10 @@ rm -f %{name}-%{version}-%{release}-filelist
 %doc COPYING
 
 %changelog
+* Fri Nov 14 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.1.6-11.sme
+- stop using VirtualHost property for NC and for COOL
+- configure wopi_allowlist with lan IP if empty 
+
 * Sun Jan 26 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.1.6-10.sme
 - fix wrong service reload for apache [SME: 12505]
 - add requires coolwsd-deprecated

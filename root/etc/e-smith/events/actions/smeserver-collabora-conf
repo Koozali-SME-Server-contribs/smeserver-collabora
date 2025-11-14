@@ -10,12 +10,12 @@ coolconfig set net.proto IPv4
 #Generate a list of hosts that can access to the wopi storage
 #Server FQDN
 AllowWopiHosts=`hostname`
+NCdomains=$(perl -Mesmith::DomainsDB -e 'my $domains = esmith::DomainsDB->open; my @DOM = $domains->get_all_by_prop(TemplatePath=>"NextcloudVirtualHost"); print( join("|" , map { $_->key } @DOM)) ')
+COdomains=$(perl -Mesmith::DomainsDB -e 'my $domains = esmith::DomainsDB->open; my @DOM = $domains->get_all_by_prop(TemplatePath=>"Collabora"); print( join("|" , map { $_->key } @DOM)) ')
+if [[ -n $NCdomains ]] ;then AllowWopiHosts+="|$NCdomains";fi
+if [[ -n $COdomains ]] ;then AllowWopiHosts+="|$COdomains";fi
 
-#Nextcloud virtualhost
-if [[ -n `/sbin/e-smith/config getprop nextcloud VirtualHost` ]];then AllowWopiHosts+="|`/sbin/e-smith/config getprop nextcloud VirtualHost`";fi
-if [[ -n `/sbin/e-smith/config getprop nextcloud CloudDomain` ]];then AllowWopiHosts+="|`/sbin/e-smith/config getprop nextcloud CloudDomain`";fi
-
-#Additional external host
+#Additional external host 
 if [[ -n `/sbin/e-smith/config getprop coolwsd AllowWopiHost` ]];then AllowWopiHosts+="|`/sbin/e-smith/config getprop coolwsd AllowWopiHost |sed -e 's/,/|/g' `";fi
 
 coolconfig set storage.wopi.host "$AllowWopiHosts"
@@ -28,11 +28,13 @@ if [[ -n `/sbin/e-smith/config getprop coolwsd VirtualHost` ]]; then
 
     /usr/bin/occ app:install richdocuments
 
-    /usr/bin/occ config:app:set richdocuments wopi_url --value=https://`/sbin/e-smith/config getprop coolwsd VirtualHost`
+    /usr/bin/occ config:app:set richdocuments wopi_url --value=https://`echo $COdomains|cut -d'|' -f1`
 
     /usr/bin/occ app:enable richdocuments
 
     /usr/bin/occ config:system:set allow_local_remote_servers --value true --type bool
+    
+    /usr/bin/occ config:app:get richdocuments wopi_allowlist || /usr/bin/occ config:app:set richdocuments wopi_allowlist --value `/usr/sbin/e-smith/config get LocalIP`
   fi
 
 fi
