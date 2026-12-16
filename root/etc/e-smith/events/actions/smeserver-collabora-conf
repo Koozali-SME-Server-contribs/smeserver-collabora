@@ -18,8 +18,38 @@ if [[ -n $COdomains ]] ;then AllowWopiHosts+="|$COdomains";fi
 #Additional external host 
 if [[ -n `/sbin/e-smith/config getprop coolwsd AllowWopiHost` ]];then AllowWopiHosts+="|`/sbin/e-smith/config getprop coolwsd AllowWopiHost |sed -e 's/,/|/g' `";fi
 
-coolconfig set storage.wopi.host "$AllowWopiHosts"
+# Switch alias_groups to 'groups' mode
+coolconfig set storage.wopi.alias_groups[@mode] groups
 
+# Split the pipe-separated domains into an array
+IFS='|' read -ra HOSTS <<< "$AllowWopiHosts"
+
+# Clear any stale group entries before re-populating (optional safeguard)
+# Note: Adjust if you maintain manual groups outside this script
+index=0
+declare -A seen_hosts
+
+for host in "${HOSTS[@]}"; do
+    # Skip empty entries or duplicates
+    [[ -z "$host" || -n "${seen_hosts[$host]}" ]] && continue
+    seen_hosts["$host"]=1
+
+    # Escape dots for regex matching
+    escaped_host="${host//./\\.}"
+
+    #coolconfig set "storage.wopi.alias_groups.group[$index].host" "https?://${escaped_host}(:[0-9]+)?"
+    #coolconfig set "storage.wopi.alias_groups.group[$index].host" "https://${escaped_host}(:[0-9]+)?"
+    coolconfig set "storage.wopi.alias_groups.group[$index].host" "https://${host}"
+    coolconfig set "storage.wopi.alias_groups.group[$index].host" "http://${host}"
+    coolconfig set "storage.wopi.alias_groups.group[$index].host[@allow]" true
+    ((index++))
+done
+
+# Ensure legacy <host> tag is explicitly allowed (or escaped properly) so it doesn't conflict
+# Legacy <host> tag uses regex, so escape dots here
+escaped_all="${AllowWopiHosts//./\\.}"
+coolconfig set storage.wopi.host "$escaped_all"
+coolconfig set storage.wopi.host[@allow] true
 
 if [[ -n `/sbin/e-smith/config getprop coolwsd VirtualHost` ]]; then
 

@@ -26,5 +26,6 @@ event_services($event, qw(
 $event = 'smeserver-nextcloud-update';
 event_actions($event, qw(
              smeserver-collabora-conf 70
-));
+             smeserver-collabora-migrate 95
+     ));
 

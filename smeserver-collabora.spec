@@ -1,7 +1,7 @@
 Summary: Koozali SME Server Collabora Online configuration
 Name: smeserver-collabora
 Version: 0.1.6
-Release: 11%{?dist}
+Release: 12%{?dist}
 License: GPL
 Source: %{name}-%{version}.tar.xz
 
@@ -36,6 +36,11 @@ rm -f %{name}-%{version}-%{release}-filelist
 %doc COPYING
 
 %changelog
+* Wed Dec 16 2026 Jean-Philippe Pialasse <jpp@koozali.org> 0.1.6-12.sme
+- fix  richdocuments_wopi version not migrated by nextcloud
+  see richdocument gh issues 5523 and 6505
+- fix woopi error with new autorization  
+
 * Fri Nov 14 2025 Jean-Philippe Pialasse <jpp@koozali.org> 0.1.6-11.sme
 - stop using VirtualHost property for NC and for COOL
 - configure wopi_allowlist with lan IP if empty 

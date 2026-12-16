@@ -1,0 +1,21 @@
+#!/bin/bash
+
+DBNAME=$(/sbin/e-smith/config getprop nextcloud DbName)
+DBNAME=${DBNAME:-nextcloud}
+
+# Read table prefix from config.php (default oc_)
+PREFIX="oc_"
+TABLE="${PREFIX}richdocuments_wopi"
+
+# Check if 'version' column is still an integer type
+# (Root on SME Server authenticates via /root/.my.cnf or unix_socket if DBPASS is empty)
+
+COL_TYPE=$(mariadb -N -B -e "SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='$DBNAME' AND TABLE_NAME='$TABLE' AND COLUMN_NAME='version';" 2>/dev/null)
+
+if [[ "$COL_TYPE" =~ ^(int|bigint|smallint|mediumint|tinyint)$ ]]; then
+    echo "Migrating ${TABLE}.version from ${COL_TYPE} to VARCHAR(1024)..."
+    mariadb -e "ALTER TABLE \`${DBNAME}\`.\`${TABLE}\` MODIFY COLUMN \`version\` VARCHAR(1024) NULL DEFAULT '0';"
+fi
+
+unset MYSQL_PWD
+exit 0
